@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environment
+.venv/
+env/
+venv/
+
+# Distribution / packaging
+build/
+Dist/
+*.egg-info/
+
+# Poetry
+poetry.lock
+
+# Pytest cache
+pytest_cache/
+.cache/
+
+# MyPy
+.mypy_cache/
+
+# VS Code
+.vscode/
+
+# IDE files
+.idea/
+*.iml
+
+# Logs
+*.log
+
+# Local settings
+.env
+
+# Packages
+node_modules/
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Notebook checkpoints
+.ipynb_checkpoints/
