@@ -3,7 +3,7 @@
 **AI-powered Repository Assistant** — Chat with your codebase, search semantically, generate documentation, detect bugs, and review pull requests using LLMs and RAG.
 
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
-![Django](https://img.shields.io/badge/Django-5.1-green)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688)
 ![React](https://img.shields.io/badge/React-18-61dafb)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178c6)
 ![Tests](https://img.shields.io/badge/Tests-157%20passing-brightgreen)
@@ -28,10 +28,10 @@
 | Layer | Technologies |
 |-------|-------------|
 | **Frontend** | React 18, TypeScript, Vite, Tailwind CSS, ShadCN UI, React Query, Zustand |
-| **Backend** | Django 5.1, Django REST Framework, JWT Auth, Celery, Redis |
+| **Backend** | FastAPI, JWT Auth |
 | **AI/ML** | Groq (free dev) / OpenAI (prod), Sentence Transformers, RAG Pipeline |
 | **Database** | PostgreSQL + pgvector (prod) / SQLite (dev) |
-| **DevOps** | Docker, GitHub Actions CI, Vercel, Railway |
+| **DevOps** | GitHub Actions CI, Vercel, Railway |
 
 ## Architecture
 
@@ -39,13 +39,13 @@
 ┌─────────────────────────────────────────────────────┐
 │              React Frontend (Vite + TS)              │
 ├─────────────────────────────────────────────────────┤
-│              Django REST Framework API               │
-├───────────┬──────────────┬──────────────────────────┤
-│  Celery   │  RAG Pipeline│  Embedding Service       │
-│  Workers  │  (Groq/GPT)  │  (Sentence Transformers) │
-├───────────┴──────────────┴──────────────────────────┤
-│     PostgreSQL + pgvector    │    Redis (Celery)     │
-└──────────────────────────────┴──────────────────────┘
+│                    FastAPI Backend                   │
+├──────────────────────────┬──────────────────────────┤
+│  RAG Pipeline            │  Embedding Service       │
+│  (Groq/GPT)              │  (Sentence Transformers) │
+├──────────────────────────┴──────────────────────────┤
+│               PostgreSQL + pgvector                  │
+└─────────────────────────────────────────────────────┘
 ```
 
 ---
@@ -56,13 +56,12 @@
 
 - Python 3.12+
 - Node.js 20+
-- (Optional) Redis — for background tasks
 - (Optional) PostgreSQL — defaults to SQLite for dev
 
 ### 1. Clone
 
 ```bash
-git clone https://github.com/yourusername/codepilot-ai.git
+git clone https://github.com/AkshatSalgotra/codepilot-ai.git
 cd codepilot-ai
 ```
 
@@ -79,18 +78,15 @@ python -m venv .venv
 source .venv/bin/activate
 
 # Install dependencies
-pip install -r backend/requirements/development.txt
+pip install -r backend/requirements.txt   # TODO: confirm path
 
 # Configure environment
 cp backend/.env.example backend/.env
 # Edit .env with your keys (see Configuration section below)
 
-# Run migrations
-cd backend
-python manage.py migrate
-
 # Start server
-python manage.py runserver 127.0.0.1:8000
+cd backend
+uvicorn <your_module>:app --reload --port 8000   # TODO: e.g. app.main:app
 ```
 
 ### 3. Frontend Setup
@@ -133,7 +129,7 @@ That's it — you now have free AI chat with your code.
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `SECRET_KEY` | ✅ | Django secret key (any random string) |
+| `SECRET_KEY` | ✅ | App secret key (any random string) |
 | `JWT_SECRET_KEY` | ✅ | JWT signing key (any random string) |
 | `LLM_PROVIDER` | ✅ | `groq` (free), `openai` (paid), `ollama` (local), `mock` (no AI) |
 | `GROQ_API_KEY` | For Groq | Free at [console.groq.com](https://console.groq.com/keys) |
@@ -141,7 +137,6 @@ That's it — you now have free AI chat with your code.
 | `GITHUB_CLIENT_ID` | For GitHub import | [github.com/settings/developers](https://github.com/settings/developers) |
 | `GITHUB_CLIENT_SECRET` | For GitHub import | Same as above |
 | `DATABASE_URL` | For PostgreSQL | Omit to use SQLite |
-| `REDIS_URL` | For background tasks | `redis://localhost:6379/0` |
 
 ### Switching from Development to Production:
 
@@ -157,23 +152,9 @@ OPENAI_API_KEY=sk-your-production-key
 
 ```
 codepilot-ai/
-├── backend/                    # Django API (11 apps)
-│   ├── config/                 # Settings (base/dev/prod), URLs, Celery
-│   ├── apps/
-│   │   ├── accounts/           # Auth, JWT, email verification
-│   │   ├── repositories/       # Repo CRUD, file upload, browsing
-│   │   ├── indexing/           # Code parsing, AST chunking, job tracking
-│   │   ├── embeddings/         # Vector generation, semantic search
-│   │   ├── chat/               # Conversations, RAG chat, SSE streaming
-│   │   ├── ai/                 # LLM providers (Groq/OpenAI/Ollama), AI features
-│   │   ├── github/             # OAuth, API client, repo import
-│   │   ├── analytics/          # Usage metrics, activity tracking
-│   │   ├── notifications/      # In-app notifications
-│   │   ├── common/             # Base models, pagination, health check
-│   │   └── core/               # Shared enums and constants
-│   ├── requirements/           # base.txt, development.txt, production.txt
-│   ├── ARCHITECTURE.md         # Detailed app-by-app documentation
-│   └── Dockerfile              # Production image
+├── backend/                    # FastAPI backend
+│   ├── ...                     # TODO: replace with your actual module layout
+│   └── requirements.txt        # TODO: confirm path
 ├── frontend/                   # React SPA
 │   ├── src/
 │   │   ├── components/         # UI components (ShadCN-based)
@@ -184,14 +165,14 @@ codepilot-ai/
 │   │   └── types/              # TypeScript interfaces
 │   └── ...
 ├── docs/                       # Architecture documentation
-├── .github/workflows/ci.yml    # GitHub Actions (lint + test + build)
-├── docker-compose.yml          # Local dev (PostgreSQL + Redis)
-└── Makefile                    # Convenience commands
+└── .github/workflows/ci.yml    # GitHub Actions (lint + test + build)
 ```
 
 ---
 
 ## API Endpoints
+
+> FastAPI also serves interactive API docs at `/docs` when the server is running.
 
 ### Authentication
 | Method | Endpoint | Description |
@@ -253,10 +234,7 @@ cd backend
 python -m pytest
 
 # Run with coverage
-python -m pytest --cov=apps
-
-# Run specific app
-python -m pytest apps/accounts/tests/ -v
+python -m pytest --cov=app   # TODO: confirm package name
 
 # Run with output
 python -m pytest -s
@@ -266,17 +244,9 @@ python -m pytest -s
 
 ```bash
 cd backend
-ruff check . --exclude "migrations/"
+ruff check .
 ruff format .
 ```
-
-## Docker (Full Stack)
-
-```bash
-docker-compose up
-```
-
-Starts: PostgreSQL (pgvector), Redis, Django API, Celery worker.
 
 ---
 
@@ -309,5 +279,3 @@ refactor: code restructuring
 test: adding tests
 chore: maintenance
 ```
-
-
